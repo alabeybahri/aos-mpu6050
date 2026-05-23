@@ -1,0 +1,37 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "brcm,bcm2835";
+
+    fragment@0 {
+        target = <&i2c1>;
+        __overlay__ {
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            mpu6050: mpu6050@68 {
+                compatible = "invensense,mpu6050";
+                reg = <0x68>;
+                status = "okay";
+                interrupt-parent = <&gpio>;
+                interrupts = <24 1>; /* GPIO 24, Rising Edge */
+                sample-rate-divisor = /bits/ 8 <9>;    /* rate = 1000/(div+1) Hz */
+                accel-range = /bits/ 8 <0>;            /* 0=±2g, 1=±4g, 2=±8g, 3=±16g */
+                gyro-range = /bits/ 8 <0>;             /* 0=±250°/s, 1=±500°/s, 2=±1000°/s, 3=±2000°/s */
+                lowpass-filter = /bits/ 8 <1>;         /* DLPF 0-6: 0→8kHz, 1-6→1kHz */
+                clock-source = /bits/ 8 <1>;           /* 0-5: clock selection, 1=PLL X gyro */
+                enable-temperature = /bits/ 8 <1>;      /* Boolean: 0=disabled, 1=enabled */
+            };
+        };
+    };
+
+    __overrides__ {
+        sample_rate_divisor = <&mpu6050>,"sample-rate-divisor.0";
+        accel_range        = <&mpu6050>,"accel-range.0";
+        gyro_range         = <&mpu6050>,"gyro-range.0";
+        lowpass_filter     = <&mpu6050>,"lowpass-filter.0";
+        clock_source       = <&mpu6050>,"clock-source.0";
+        enable_temperature = <&mpu6050>,"enable-temperature.0";
+    };
+};
